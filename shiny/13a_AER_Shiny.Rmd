@@ -40,11 +40,11 @@ renderPlot({
 
 ```{r, echo=FALSE, warning=FALSE}
 inputPanel(
-  checkboxInput("region_check", "Color by region?", value = FALSE)
+  checkboxInput("region_check2", "Color by region?", value = FALSE)
 )
 
 renderPlot({
-     if (input$region_check) 
+     if (input$region_check2) 
         ggplot(States, aes(x = dollars, y = SATM, color = region))  + 
           geom_point() +
           labs(
@@ -52,7 +52,7 @@ renderPlot({
             y = "SAT Math Score",
             title = "SAT Math Score by Spending on Public Education"
           )
-     else if (!input$region_check)      
+     else if (!input$region_check2)      
        ggplot(States, aes(x = dollars, y = SATM))  + 
           geom_point() +
           labs(
