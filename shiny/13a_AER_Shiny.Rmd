@@ -1,5 +1,5 @@
 ---
-title: "Shiny: NMES1988"
+title: "Shiny: States SAT Data"
 runtime: shiny
 output: html_document
 ---
@@ -7,31 +7,59 @@ output: html_document
 ```{r setup, include=FALSE, message=FALSE}
 library(AER)
 library(tidyverse)
-data("NMES1988")
-
-NMES1988 <- NMES1988 |>
-    sample_n(500)    # use smaller data so shiny app runs faster
+data("States")    # use smaller data so shiny app runs faster
 ```
-
 
 First create shiny app to color points by Private Insurance or not.  Note the use of `if` and `else if` to make use of the `checkboxInput`.
 
 ```{r, echo=FALSE, warning=FALSE}
 inputPanel(
-  checkboxInput("type_check", "Include private insurance?", value = FALSE)
+  checkboxInput("region_check", "Color by region?", value = FALSE)
 )
 
 renderPlot({
-     if (input$type_check) 
-        ggplot(NMES1988, aes(x = age, y = chronic))  + 
-          geom_jitter(
-            aes(color = insurance), size = 0.9, alpha = 0.4
-          ) +
-          scale_color_manual(values=c("orange","blue"))
-     else if (!input$type_check)      
-        ggplot(NMES1988, aes(x = age, y = chronic))  + 
-          geom_jitter(size = 0.9, alpha = 0.4) +
-          scale_color_manual(values=c("orange","blue"))
+     if (input$region_check) 
+        ggplot(States, aes(x = dollars, y = SATV, color = region))  + 
+          geom_point() +
+          labs(
+            x = "State spending on public education, in $1000s per student",
+            y = "SAT Verbal Score",
+            title = "SAT Verbal Score by Spending on Public Education"
+          )
+     else if (!input$region_check)      
+       ggplot(States, aes(x = dollars, y = SATV))  + 
+          geom_point() +
+          labs(
+            x = "State spending on public education, in $1000s per student",
+            y = "Verbal SAT Score",
+            title = "SAT Verbal Score by Spending on Public Education"
+          )
+})
+```
+
+
+```{r, echo=FALSE, warning=FALSE}
+inputPanel(
+  checkboxInput("region_check", "Color by region?", value = FALSE)
+)
+
+renderPlot({
+     if (input$region_check) 
+        ggplot(States, aes(x = dollars, y = SATM, color = region))  + 
+          geom_point() +
+          labs(
+            x = "State spending on public education, in $1000s per student",
+            y = "SAT Math Score",
+            title = "SAT Math Score by Spending on Public Education"
+          )
+     else if (!input$region_check)      
+       ggplot(States, aes(x = dollars, y = SATM))  + 
+          geom_point() +
+          labs(
+            x = "State spending on public education, in $1000s per student",
+            y = "SAT Math Score",
+            title = "SAT Math Score by Spending on Public Education"
+          )
 })
 ```
 
