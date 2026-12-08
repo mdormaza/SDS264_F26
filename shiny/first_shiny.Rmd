@@ -7,6 +7,7 @@ runtime: shiny
 ---
 
 ```{r}
+#| echo: false
 library(tidyverse)
 ```
 

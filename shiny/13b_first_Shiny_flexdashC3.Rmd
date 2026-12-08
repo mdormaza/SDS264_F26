@@ -1,0 +1,128 @@
+---
+title: "flexdashboard - mtcars"
+output: flexdashboard::flex_dashboard
+runtime: shiny
+---
+
+```{r global, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(AER)
+library(ggplot2)
+data(mtcars)
+```
+
+Car Speed by Gas Mileage and Transmission Type
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r, echo=FALSE}
+inputPanel(
+  checkboxInput("transmission_check", "Color by transmission type?", value = FALSE)
+)
+```
+
+Column 
+-------------------------
+```{r, echo=FALSE}
+renderPlot({
+     if (input$transmission_check) 
+        ggplot(mtcars, aes(x = mpg, y = qsec))  + 
+        geom_point(aes(color = factor(am, labels = c("Automatic", "Manual")))) +
+        labs(x = "Miles per Gallon", 
+             y = "Quarter Mile Time (Secs)", 
+             color = "Transmission", 
+             title = "Quarter Mile Time by Gas Mileage and Transmission Type")
+     else if (!input$transmission_check)      
+        ggplot(mtcars, aes(x = mpg, y = qsec))  + 
+        geom_point() +
+        labs(x = "Miles per Gallon", 
+             y = "Quarter Mile Time (Secs)",
+             title = "Quarter Mile Time by Gas Mileage")
+})
+```
+
+
+Predictors of Car Speed
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r, echo=FALSE}
+x_choices <- c(
+      "Rear Axle Ratio" = "drat",
+      "Displacement (cu.in.)" = "disp"
+)
+
+inputPanel(
+  selectInput(
+    "x", 
+    label = "x-axis variable:",
+    choices = x_choices
+  )
+)
+```
+
+Column 
+-------------------------
+```{r, echo=FALSE}
+renderPlot({
+  ggplot(mtcars, aes(x = .data[[input$x]], y = qsec)) +   
+  geom_point() +
+  labs(x = names(x_choices)[x_choices == input$x],
+       y = "Quarter Mile Time (Secs)")
+})
+```
+
+Car Variable Distributions
+==========================
+
+Inputs {.sidebar}
+-------------------------
+```{r, echo=FALSE}
+mtcars2 <- mtcars |>
+  mutate(
+    vs = ifelse(vs == 0, "V-Shaped", "Straight"),
+    am = ifelse(am == 0, "Automatic", "Manual")
+  )
+
+x_choices2 <- c(
+  "Number of Cylinders" = "cyl",
+  "Number of Gears" = "gear",
+  "Engine Shape" = "vs",
+  "Transmission Type" = "am"
+)
+
+y_choices2 <- c(
+  "Miles per Gallon" = "mpg",
+  "Displacement (cu.in.)" = "disp",
+  "Horsepower" = "hp",
+  "Quarter Mile Time by Gas Mileage" = "qsec"
+)
+
+inputPanel(
+  selectInput(
+    "x2", 
+    label = "Categorical variable",
+    choices = x_choices2
+  ),
+  selectInput(
+    "y",
+    label = "Continuous variable",
+    choices = y_choices2
+  )
+)
+```
+
+Column 
+-------------------------
+```{r, echo=FALSE}
+renderPlot({
+  ggplot(mtcars2, aes(x = factor(.data[[input$x2]]), y = .data[[input$y]])) +   
+  geom_boxplot() +
+  labs(x = names(x_choices2)[x_choices2 == input$x2],
+       y = names(y_choices2)[y_choices2 == input$y])
+})
+```
+
