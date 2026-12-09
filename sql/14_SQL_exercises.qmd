@@ -29,7 +29,7 @@ library(DBI)
 
 # connect to the database which lives on a remote server maintain by
 #   St. Olaf's IT department
-my_password <- readLines("~/264_fall_2026/DS2_preview_work/olaf_db_password.txt")
+my_password <- readLines("olaf_db_password.txt")
 
 
 # Note: you can just replace my_password below with the password
@@ -39,7 +39,7 @@ my_password <- readLines("~/264_fall_2026/DS2_preview_work/olaf_db_password.txt"
 # Second note: if you are a Mac user, run the line below before
 #   establishing a connection to skip an additional verification
 #   step that was added in a recent version of MariaDB
-# Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = "1")
+Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = "1")
 
 
 library(RMariaDB)
@@ -149,6 +149,28 @@ First duplicate the output above, then check trends in 2023 across all origins. 
 - is.na can be replaced with CASE WHEN ArrTime IS NULL THEN 1 ELSE 0 END or with CASE WHEN cancelled = 1 THEN 1 ELSE 0 END
 - CASE WHEN can also be used replace fct_collapse
 
+```{sql, connection = con, output.var = "flight_tbl2"}
+SELECT
+  origin,
+  COUNT(*) AS n_flights,
+  SUM(CASE WHEN ArrTime IS NULL THEN 1 ELSE 0 END) AS num_cancelled,
+  AVG(CASE WHEN ArrTime is NULL THEN 1 ELSE 0 END) AS prop_cancelled,
+  CASE 
+    WHEN Reporting_Airline IN ('DL', '9E') THEN 'Delta +'
+    WHEN Reporting_Airline IN ('AA', 'MQ') THEN 'American +'
+    WHEN Reporting_Airline IN ('EV', 'OO', 'UA') THEN 'United +'
+    ELSE 'Other'
+  END AS carrier
+FROM flightdata
+WHERE dest = 'MSP' AND Year = 2023
+GROUP BY origin, carrier
+```
+
+```{r}
+flight_tbl2
+```
+
+
 
 2. Plot number of flights vs. proportion cancelled for every origin-destination pair (assuming that a missing arrival time indicates a cancelled flight).  [This was #7 in 17_longer_pipelines.Rmd.]
 
@@ -169,6 +191,30 @@ First duplicate the plot above for 2023 data, then check trends across all origi
 - remember that flights_nyc13 only contained 2013 and 3 NYC origin airports (EWR, JFK, LGA)
 - use an `sql` chunk and an `r` chunk
 - include `connection = ` and `output.var = ` in your sql chunk header (this doesn't seem to work with dbGetQuery()...)
+
+
+```{sql, connection = con}
+DESCRIBE flightdata;
+```
+
+```{sql, connection = con, output.var = "flight_tbl1"}
+SELECT
+  origin,
+  dest,
+  COUNT(*) AS N,
+  AVG(cancelled) AS prop_cancelled
+FROM flightdata
+WHERE Year = 2023 AND origin IN ('EWR', 'JFK', 'LGA')
+GROUP BY origin, dest
+HAVING prop_cancelled < 1;
+```
+
+
+```{r}
+flight_tbl1 |>
+  ggplot(aes(N, prop_cancelled)) + 
+  geom_point()
+```
 
 
 3. Produce a table of weighted plane age by carrier, where weights are based on number of flights per plane.  [This was #6 in 26_more_joins.Rmd.]
@@ -195,6 +241,24 @@ First duplicate the output above for 2023, then check trends across all origins.
 - you cannot use a derived variable inside a summary clause in SELECT
 
 For bonus points, also merge the airlines dataset and include the name of each carrier and not just the abbreviation!
+
+
+```{sql, connection = con}
+DESCRIBE flightdata;
+```
+
+```{sql, connection = con}
+DESCRIBE planes;
+```
+
+
+```{sql, connection = con, output.var = "flight_tbl3"}
+SELECT *
+FROM flightdata
+LEFT JOIN planes ON TAIL_NUMBER = tailnum
+GROUP BY Reporting_Airline
+```
+
 
 
 ## On Your Own - Noninvasive Auditory Diagnostic Tools
