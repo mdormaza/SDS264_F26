@@ -9,6 +9,7 @@ output: html_document
 library(AER)
 library(tidyverse)
 library(ggplot2)
+library(shiny)
 data(mtcars)
 ```
 
